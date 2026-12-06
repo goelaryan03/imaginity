@@ -119,6 +119,17 @@ imaginity/
 
 ## Deployment
 
+### Render (Static Site or Blueprint)
+This repo includes a [`render.yaml`](./render.yaml) Blueprint configured for Render's free Static Site tier with an SPA rewrite rule (`/* → /index.html`) so `/admin` routes work on refresh.
+
+1. Sign in at [dashboard.render.com](https://dashboard.render.com/).
+2. **Blueprint deploy:** Click **New + → Blueprint**, connect `goelaryan03/imaginity`, and click **Apply**.
+3. **Or manual Static Site:** Click **New + → Static Site**, select `goelaryan03/imaginity` (`main` branch), set:
+   - **Build Command:** `npm ci && npm run build`
+   - **Publish Directory:** `dist`
+   - **Redirects/Rewrites:** Source `/*` → Destination `/index.html` → Action `Rewrite`
+4. *(Optional)* Add `VITE_*` variables from `.env.example` under **Environment**.
+
 ### Vercel
 1. Import the repository at [vercel.com/new](https://vercel.com/new).
 2. Framework Preset: **Vite** (`npm run build`, output directory `dist`).
