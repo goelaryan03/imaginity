@@ -1,6 +1,6 @@
 # Imaginity — 3D Atelier & Custom 3D Printing Web App
 
-A React + Vite storefront, interactive `.STL` / `.BLEND` model previewer, 3-color theme studio, and local Admin Dashboard for **Imaginity** — a custom 3D printing atelier delivering PAN India.
+A React + Vite storefront, interactive `.STL` model previewer, 3-color theme studio, and local Admin Dashboard for **Imaginity** — a custom 3D printing atelier delivering PAN India.
 
 ---
 
@@ -8,9 +8,9 @@ A React + Vite storefront, interactive `.STL` / `.BLEND` model previewer, 3-colo
 
 - **Scroll-Driven CoreXY Printer Hero:** Interactive SVG/CSS CoreXY chamber with scroll-linked gantry sweep, nozzle extrusion clipping, filament spool rotation, and live print progress readout (`prefers-reduced-motion` aware).
 - **Featured Strip & Full Catalog:** Category filtering (`All`, `Wall Art`, `Miniatures`, `Desk Accessories`, `Custom`), search by product name or code (`IMG-001`), multi-angle image carousel, one-click code copy, and pre-filled Instagram DM ordering.
-- **Client-Side 3D Model Uploader (`.STL` & `.BLEND`):**
+- **Client-Side 3D Model Uploader (`.STL`):**
   - Parses binary and ASCII `.STL` files in the browser, computes bounding-box dimensions (mm) and triangle count, and renders a rotatable, zoomable 3D solid/wireframe preview on HTML5 Canvas.
-  - Inspects `.BLEND` file headers for Blender version metadata and copies material/notes specs for Instagram DM quoting.
+  - Copies the uploaded `.STL` filename, dimensions, preferred material, and notes for Instagram DM quoting.
 - **3-Color Theme Studio:** Live CSS variable theming (`--c-primary`, `--c-surface`, `--c-accent`) with automatic contrast calculation, 3 customizable preset slots (*Royal Blueprint*, *Bambu Ceramic*, *Obsidian Forge*), and `localStorage` persistence.
 - **Admin Dashboard:** Create, edit, delete, and feature/unfeature catalog items, with browser-side Canvas WebP compression (max `1000px`, targeting `< 200KB`) and optional unsigned Cloudinary image upload.
 - **SEO & AI Discovery:** Structured JSON-LD schema in `index.html` alongside `public/robots.txt`, `public/sitemap.xml`, and `public/llms.txt`.
@@ -85,7 +85,7 @@ imaginity/
 │   │   ├── Footer.jsx              # Theme Studio & footer © admin trigger
 │   │   ├── HeroSection.jsx         # Scroll-driven CoreXY 3D printer chamber
 │   │   ├── ImaginityLogo.jsx       # Custom SVG brand mark
-│   │   ├── ModelUploadModal.jsx    # Client-side STL 3D viewer & BLEND inspector
+│   │   ├── ModelUploadModal.jsx    # Client-side STL 3D viewer & DM specs builder
 │   │   ├── Navbar.jsx              # Top navigation, Instagram DM & Admin trigger
 │   │   ├── ProductCard.jsx         # Multi-angle card with copy code & DM order
 │   │   ├── ProductCatalog.jsx      # Searchable & filterable full catalog

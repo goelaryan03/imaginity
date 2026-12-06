@@ -1,9 +1,9 @@
 # Imaginity — Precision 3D Printing Atelier (PAN India)
 
-> Imaginity is an architectural 3D printing studio delivering PAN India, specializing in custom .STL/.BLEND 3D printing, matte ceramic-grade FDM wall art & desk accessories, and 8K SLA resin miniatures with delivery across India.
+> Imaginity is an architectural 3D printing studio delivering PAN India, specializing in custom .STL 3D printing, matte ceramic-grade FDM wall art & desk accessories, and 8K SLA resin miniatures with delivery across India.
 
 ## Core Services
-- **Custom 3D Printing (.STL & .BLEND Upload)**: Clients preview their 3D model directly on the site and finalize sizing, material, or custom tweaks via Instagram DM (@imaginity.3d).
+- **Custom 3D Printing (.STL Upload)**: Clients preview their .STL 3D model directly on the site and finalize sizing, material, or custom tweaks via Instagram DM (@imaginity.3d).
 - **FDM CoreXY Precision Printing**: Matte PLA+, Silk PLA, PETG, CF-PETG at 0.12mm–0.20mm layer heights up to 256×256×256 mm build volume.
 - **8K SLA Resin Printing**: 0.03mm layer precision for collector miniatures, figurines, and fine prototypes.
 

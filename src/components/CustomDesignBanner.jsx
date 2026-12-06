@@ -1,17 +1,19 @@
 import React from 'react';
-import { INSTAGRAM_DM_URL, buildCustomOrderMessage } from '../config';
-import { copyToClipboard } from '../utils/clipboard';
+import { buildCustomOrderMessage } from '../config';
+import { openInstagramDM } from '../utils/instagram';
 import { useToast } from '../context/ToastContext';
 
 export default function CustomDesignBanner({ onOpenUpload }) {
   const { addToast } = useToast();
-  const handleCustom = async () => {
-    await copyToClipboard(buildCustomOrderMessage());
-    addToast('Custom order starter copied! Paste it in our Instagram DM', 'success', 3600);
-    window.open(INSTAGRAM_DM_URL, '_blank', 'noopener,noreferrer');
-  };
+  const handleCustom = () =>
+    openInstagramDM({
+      message: buildCustomOrderMessage(),
+      addToast,
+      toastText: 'First message template copied! Paste it in our Instagram DM',
+    });
+
   return (
-    <section id="custom-order" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <section id="custom-order" className="scroll-mt-20 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <div className="studio-card rounded-3xl p-8 sm:p-12 lg:p-16">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b th-surface-border">
           <div>
@@ -21,8 +23,8 @@ export default function CustomDesignBanner({ onOpenUpload }) {
             </h2>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={onOpenUpload} className="sheen-btn px-6 py-4 rounded-2xl border th-surface-border th-surface-subtle th-text-on-surface font-semibold text-sm">Upload .STL / .BLEND</button>
-            <button type="button" onClick={handleCustom} className="sheen-btn px-7 py-4 rounded-2xl th-bg-accent th-text-on-accent font-semibold text-sm">DM for Custom Order</button>
+            <button type="button" onClick={onOpenUpload} className="sheen-btn px-7 py-4 rounded-2xl th-bg-accent th-text-on-accent font-bold text-sm" style={{ boxShadow: '0 14px 30px -10px var(--c-accent-glow)' }}>Upload .STL File</button>
+            <button type="button" onClick={handleCustom} className="sheen-btn px-6 py-4 rounded-2xl border th-surface-border th-surface-subtle th-text-on-surface font-semibold text-sm">DM for Custom Order</button>
           </div>
         </div>
         <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">

@@ -55,10 +55,19 @@ export const isCloudinaryConfigured = () =>
   Boolean(CLOUDINARY_CONFIG.cloudName && CLOUDINARY_CONFIG.uploadPreset);
 
 export const buildInstagramOrderMessage = (product) =>
-  `Hi ${BRAND_NAME}! I'm interested in Product Code: ${product.code} (${product.name}) priced at ${CURRENCY_SYMBOL}${Number(product.price).toLocaleString('en-IN')}.`;
+  `Hi ${BRAND_NAME}! I'd like to order Product Code: ${product.code} (${product.name}) — ${CURRENCY_SYMBOL}${Number(product.price).toLocaleString('en-IN')}.`;
+
+export const buildStlOrderMessage = ({ fileName, dims, material, notes } = {}) => {
+  const lines = [`Hi ${BRAND_NAME}! I'd like a 3D print quote for my .STL model.`];
+  if (fileName) lines.push(`File: ${fileName}`);
+  if (dims) lines.push(`Dimensions: ${dims.x.toFixed(1)} × ${dims.y.toFixed(1)} × ${dims.z.toFixed(1)} mm`);
+  if (material) lines.push(`Preferred Material: ${material}`);
+  if (notes?.trim()) lines.push(`Notes: ${notes.trim()}`);
+  return lines.join('\n');
+};
 
 export const buildCustomOrderMessage = () =>
-  `Hi ${BRAND_NAME}! I have a custom 3D printing idea and would love to discuss a design & quote.`;
+  `Hi ${BRAND_NAME}! I'd love to inquire about your 3D prints or discuss a custom 3D printing order.`;
 
 export const SAMPLE_PRODUCTS = [
   {

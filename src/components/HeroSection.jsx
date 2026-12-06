@@ -130,18 +130,24 @@ export default function HeroSection({ onOpenUpload }) {
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="sheen-btn cta-luminous inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl font-semibold text-sm sm:text-[15px]"
+                  onClick={onOpenUpload}
+                  className="sheen-btn inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl th-bg-accent th-text-on-accent font-bold text-sm sm:text-[15px] ring-2 ring-white/30 transition-transform hover:-translate-y-0.5"
+                  style={{ boxShadow: '0 16px 36px -10px var(--c-accent-glow), inset 0 1px 0 rgba(255,255,255,0.45)' }}
                 >
-                  <span>Explore Prints</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span>Upload .STL File</span>
                 </button>
                 <button
                   type="button"
-                  onClick={onOpenUpload}
+                  onClick={() => document.getElementById('featured-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   className="sheen-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl border th-border th-text-on-primary font-medium text-sm sm:text-[15px]"
                   style={{ background: 'rgba(255,255,255,0.08)' }}
                 >
-                  <span>Upload .STL / .BLEND</span>
+                  <span>Explore Prints</span>
                 </button>
               </div>
             </div>

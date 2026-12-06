@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useProducts } from '../context/ProductContext';
 import ProductCard from './ProductCard';
 import ProductDetailModal from './ProductDetailModal';
@@ -11,8 +11,12 @@ export default function FeaturedSection({ onViewAll }) {
   const featured = products.filter((p) => p.featured);
   const list = featured.length > 0 ? featured : products.slice(0, 4);
 
+  useEffect(() => {
+    if (stripRef.current) stripRef.current.scrollLeft = 0;
+  }, [list.length]);
+
   return (
-    <section id="featured-section" className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t th-border">
+    <section id="featured-section" className="scroll-mt-20 relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t th-border">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8">
         <div>
           <p className="text-xs uppercase tracking-[0.2em] th-text-on-primary-muted font-semibold mb-2">Featured Editions</p>

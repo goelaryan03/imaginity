@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -19,16 +19,34 @@ import ToastContainer from './components/ToastContainer';
 function ImaginityShell() {
   const { user } = useAuth();
   const [page, setPage] = useState('home');
+  const [pendingSection, setPendingSection] = useState(null);
   const [showLogin, setShowLogin] = useState(false);
   const [showDash, setShowDash] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const openAdmin = () => (user ? setShowDash(true) : setShowLogin(true));
 
-  const navigate = (target) => {
+  const navigate = (target, sectionId = null) => {
     setPage(target);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    setPendingSection(sectionId);
   };
+
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    const prevBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    html.scrollTop = 0;
+    document.body.scrollTop = 0;
+    html.style.scrollBehavior = prevBehavior;
+
+    if (pendingSection) {
+      requestAnimationFrame(() => {
+        document.getElementById(pendingSection)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setPendingSection(null);
+      });
+    }
+  }, [page, pendingSection]);
 
   useEffect(() => {
     const check = () => { if (window.location.hash === '#admin' || window.location.pathname.endsWith('/admin')) openAdmin(); };

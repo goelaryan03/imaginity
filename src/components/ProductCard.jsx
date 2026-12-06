@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { CURRENCY_SYMBOL, INSTAGRAM_DM_URL, buildInstagramOrderMessage } from '../config';
+import { CURRENCY_SYMBOL, buildInstagramOrderMessage } from '../config';
 import { getOptimizedImageUrl } from '../services/cloudinary';
 import { copyToClipboard } from '../utils/clipboard';
+import { openInstagramDM } from '../utils/instagram';
 import { useToast } from '../context/ToastContext';
 
 export default function ProductCard({ product, onSelect }) {
@@ -12,11 +13,13 @@ export default function ProductCard({ product, onSelect }) {
 
   const handleNav = (e, dir) => { e.stopPropagation(); setSlideIdx((p) => (p + dir + images.length) % images.length); };
   const handleCopy = async (e) => { e.stopPropagation(); await copyToClipboard(product.code); addToast(`Copied ${product.code}`, 'success', 2200); };
-  const handleOrder = async (e) => {
+  const handleOrder = (e) => {
     e.stopPropagation();
-    await copyToClipboard(buildInstagramOrderMessage(product));
-    addToast('Product code copied! Paste it in our Instagram DM', 'success', 3600);
-    window.open(INSTAGRAM_DM_URL, '_blank', 'noopener,noreferrer');
+    openInstagramDM({
+      message: buildInstagramOrderMessage(product),
+      addToast,
+      toastText: `Product code ${product.code} copied! Paste it in our Instagram DM`,
+    });
   };
 
   return (

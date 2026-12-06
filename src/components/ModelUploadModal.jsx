@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BRAND_NAME, INSTAGRAM_DM_URL } from '../config';
+import { buildStlOrderMessage } from '../config';
 import { formatBytes } from '../services/cloudinary';
-import { copyToClipboard } from '../utils/clipboard';
+import { openInstagramDM } from '../utils/instagram';
 import { useToast } from '../context/ToastContext';
 
 function parseSTL(buffer) {
@@ -70,10 +70,11 @@ export default function ModelUploadModal({ isOpen, onClose }) {
   const { addToast } = useToast();
 
   const [mesh, setMesh] = useState([]);
-  const [meta, setMeta] = useState({ name: '', type: '', size: 0, dims: null, triText: '', blendVer: '' });
+  const [meta, setMeta] = useState({ name: '', size: 0, dims: null, triText: '' });
   const [rot, setRot] = useState({ x: -0.45, y: 0.65 });
   const [zoom, setZoom] = useState(1);
   const [wireframe, setWireframe] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [material, setMaterial] = useState('Matte PLA+ (0.16mm Precision)');
   const [notes, setNotes] = useState('');
 
@@ -136,17 +137,8 @@ export default function ModelUploadModal({ isOpen, onClose }) {
   const handleFile = async (file) => {
     if (!file) return;
     const ext = file.name.split('.').pop().toLowerCase();
-    if (ext !== 'stl' && ext !== 'blend') { addToast('Upload a .STL or .BLEND file', 'error'); return; }
-    if (ext === 'blend') {
-      let ver = 'Blender Project File';
-      try {
-        const head = new TextDecoder('ascii').decode(await file.slice(0, 16).arrayBuffer());
-        const m = head.match(/BLENDER[_-][vV](\d)(\d{2})/);
-        if (m) ver = `Blender v${m[1]}.${m[2]} Scene`;
-      } catch {}
-      setMesh([]);
-      setMeta({ name: file.name, type: 'BLEND', size: file.size, dims: null, triText: ver, blendVer: ver });
-      addToast(`Loaded ${file.name}`, 'success');
+    if (ext !== 'stl') {
+      addToast('Only .STL files are supported', 'error');
       return;
     }
     try {
@@ -156,7 +148,7 @@ export default function ModelUploadModal({ isOpen, onClose }) {
       const dx = maxX - minX, dy = maxY - minY, dz = maxZ - minZ;
       const sc = 2 / Math.max(dx, dy, dz, 0.001);
       setMesh(parsed.tris.map((t) => t.map((v) => [(v[0] - cx) * sc, (v[2] - cz) * sc, (v[1] - cy) * sc])));
-      setMeta({ name: file.name, type: 'STL', size: file.size, dims: { x: dx, y: dy, z: dz }, triText: `${parsed.total.toLocaleString('en-IN')} tris`, blendVer: '' });
+      setMeta({ name: file.name, size: file.size, dims: { x: dx, y: dy, z: dz }, triText: `${parsed.total.toLocaleString('en-IN')} tris` });
       setZoom(1);
       addToast(`3D preview ready for ${file.name}`, 'success');
     } catch (e) {
@@ -164,56 +156,74 @@ export default function ModelUploadModal({ isOpen, onClose }) {
     }
   };
 
-  const handleInsta = async () => {
-    const summary = meta.name
-      ? `Model: ${meta.name} (${meta.type}, ${formatBytes(meta.size)})${meta.dims ? ` · Size: ${meta.dims.x.toFixed(0)}×${meta.dims.y.toFixed(0)}×${meta.dims.z.toFixed(0)} mm` : ''}`
-      : 'Custom 3D Model (.STL / .BLEND)';
-    await copyToClipboard(`Hi ${BRAND_NAME}! I'd like to finalize/modify a 3D print.\n${summary}\nPreferred Material: ${material}${notes ? `\nNotes: ${notes}` : ''}`);
-    addToast('Model details copied! Paste & attach your file in our Instagram DM', 'success', 4000);
-    window.open(INSTAGRAM_DM_URL, '_blank', 'noopener,noreferrer');
-  };
+  const dmPreview = buildStlOrderMessage({
+    fileName: meta.name,
+    dims: meta.dims,
+    material,
+    notes,
+  });
+
+  const handleInsta = () =>
+    openInstagramDM({
+      message: dmPreview,
+      addToast,
+      toastText: meta.name
+        ? 'STL specs & dimensions copied! Paste & attach your .STL in Instagram DM'
+        : 'Message template copied! Paste it in our Instagram DM',
+    });
 
   return (
     <div onClick={onClose} className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto">
       <div onClick={(e) => e.stopPropagation()} className="studio-card relative w-full max-w-4xl rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         <button type="button" onClick={onClose} className="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-xl th-bg-deep th-text-on-primary font-bold">×</button>
         <div className="lg:col-span-7 th-bg-deep p-5 flex flex-col justify-between">
-          <div className="chamber-glass relative w-full h-72 sm:h-96 rounded-2xl overflow-hidden th-bg-primary border th-border">
+          <div
+            onDragOver={(e) => { e.preventDefault(); setIsDraggingFile(true); }}
+            onDragLeave={() => setIsDraggingFile(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDraggingFile(false);
+              handleFile(e.dataTransfer.files?.[0]);
+            }}
+            className={`chamber-glass relative w-full h-72 sm:h-96 rounded-2xl overflow-hidden th-bg-primary border ${isDraggingFile ? 'ring-2 ring-white' : 'th-border'}`}
+          >
             <div className="absolute inset-0 blueprint-grid opacity-70 pointer-events-none" />
             <canvas
               ref={canvasRef}
-              onMouseDown={(e) => { dragRef.current = { active: true, x: e.clientX, y: e.clientY }; }}
-              onMouseMove={(e) => {
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture?.(e.pointerId);
+                dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+              }}
+              onPointerMove={(e) => {
                 if (!dragRef.current.active || !mesh.length) return;
                 const dx = e.clientX - dragRef.current.x, dy = e.clientY - dragRef.current.y;
                 dragRef.current = { active: true, x: e.clientX, y: e.clientY };
                 setRot((r) => ({ x: Math.max(-1.45, Math.min(1.45, r.x + dy * 0.01)), y: r.y + dx * 0.01 }));
               }}
-              onMouseUp={() => { dragRef.current.active = false; }}
-              onMouseLeave={() => { dragRef.current.active = false; }}
-              className="relative z-10 w-full h-full cursor-grab active:cursor-grabbing block"
+              onPointerUp={() => { dragRef.current.active = false; }}
+              onPointerCancel={() => { dragRef.current.active = false; }}
+              onWheel={(e) => {
+                if (!mesh.length) return;
+                e.preventDefault();
+                setZoom((z) => Math.max(0.45, Math.min(2.4, z - e.deltaY * 0.001)));
+              }}
+              className="relative z-10 w-full h-full cursor-grab active:cursor-grabbing block touch-none"
             />
             {!meta.name && (
               <div onClick={() => inputRef.current?.click()} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center cursor-pointer bg-black/15">
-                <p className="text-sm sm:text-base font-bold th-text-on-primary">Drop your .STL or .BLEND file here</p>
+                <p className="text-sm sm:text-base font-bold th-text-on-primary">Drop your .STL file here</p>
+                <p className="text-xs th-text-on-primary-muted mt-1">Only .STL files are supported (binary or ASCII)</p>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     setMesh(sampleCrystal());
-                    setMeta({ name: 'Imaginity-Crystal-Demo.stl', type: 'STL', size: 24600, dims: { x: 82, y: 82, z: 115 }, triText: '16 facets (Demo)', blendVer: '' });
+                    setMeta({ name: 'Imaginity-Crystal-Demo.stl', size: 24600, dims: { x: 82, y: 82, z: 115 }, triText: '16 facets (Demo)' });
                   }}
                   className="mt-4 px-4 py-2 rounded-xl th-bg-surface th-text-on-surface text-xs font-semibold shadow-md"
                 >
-                  Load Sample 3D Model
+                  Load Sample .STL Model
                 </button>
-              </div>
-            )}
-            {meta.type === 'BLEND' && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center" style={{ background: 'var(--c-primary-deep)', opacity: 0.94 }}>
-                <p className="text-base font-bold th-text-on-primary">{meta.name}</p>
-                <p className="text-xs th-text-on-primary-muted mt-1">{meta.blendVer} · {formatBytes(meta.size)}</p>
-                <p className="text-xs th-text-on-primary-muted mt-3 max-w-sm">Blender scenes are inspected &amp; sliced by our studio. Reach out on Instagram to share this file.</p>
               </div>
             )}
             {meta.name && (
@@ -221,7 +231,7 @@ export default function ModelUploadModal({ isOpen, onClose }) {
                 <button type="button" onClick={() => setZoom((z) => Math.min(2.4, z + 0.2))} className="w-8 h-8 rounded-lg th-bg-surface th-text-on-surface font-bold text-sm">+</button>
                 <button type="button" onClick={() => setZoom((z) => Math.max(0.45, z - 0.2))} className="w-8 h-8 rounded-lg th-bg-surface th-text-on-surface font-bold text-sm">−</button>
                 <button type="button" onClick={() => setWireframe((w) => !w)} className="px-2.5 h-8 rounded-lg th-bg-surface th-text-on-surface text-[11px] font-bold">{wireframe ? 'Solid' : 'Wireframe'}</button>
-                <button type="button" onClick={() => inputRef.current?.click()} className="px-2.5 h-8 rounded-lg th-bg-accent th-text-on-accent text-[11px] font-bold">Change File</button>
+                <button type="button" onClick={() => inputRef.current?.click()} className="px-2.5 h-8 rounded-lg th-bg-accent th-text-on-accent text-[11px] font-bold">Change .STL</button>
               </div>
             )}
           </div>
@@ -234,9 +244,9 @@ export default function ModelUploadModal({ isOpen, onClose }) {
 
         <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider th-text-accent">3D Model Uploader</span>
+            <span className="text-xs font-bold uppercase tracking-wider th-text-accent">.STL Model Uploader</span>
             <h3 className="text-xl sm:text-2xl font-bold th-text-on-surface mt-1">Preview &amp; Finalize Print</h3>
-            <input ref={inputRef} type="file" accept=".stl,.blend" onChange={(e) => handleFile(e.target.files?.[0])} className="hidden" />
+            <input ref={inputRef} type="file" accept=".stl" onChange={(e) => handleFile(e.target.files?.[0])} className="hidden" />
             <div className="mt-5 space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold uppercase th-text-on-surface-muted mb-1">Preferred Material</label>
@@ -249,11 +259,15 @@ export default function ModelUploadModal({ isOpen, onClose }) {
               </div>
               <div>
                 <label className="block text-xs font-semibold uppercase th-text-on-surface-muted mb-1">Requested Changes / Notes</label>
-                <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Scale, finish, color tweaks..." className="w-full px-3.5 py-2.5 rounded-xl th-input text-sm resize-none" />
+                <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Scale, finish, color tweaks..." className="w-full px-3.5 py-2.5 rounded-xl th-input text-sm resize-none" />
+              </div>
+              <div className="rounded-xl th-surface-subtle border th-surface-border p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider th-text-on-surface-muted mb-1">DM Message Copied on Redirect</p>
+                <pre className="text-[11px] th-text-on-surface whitespace-pre-wrap font-sans leading-relaxed">{dmPreview}</pre>
               </div>
             </div>
           </div>
-          <button type="button" onClick={handleInsta} className="sheen-btn mt-6 w-full py-3.5 px-5 rounded-2xl th-bg-accent th-text-on-accent font-semibold text-sm">
+          <button type="button" onClick={handleInsta} className="sheen-btn mt-5 w-full py-3.5 px-5 rounded-2xl th-bg-accent th-text-on-accent font-semibold text-sm">
             Reach Out on Instagram
           </button>
         </div>

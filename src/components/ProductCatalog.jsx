@@ -16,7 +16,7 @@ export default function ProductCatalog({ onBackHome }) {
   }, [products, selectedCategory, searchQuery]);
 
   return (
-    <section className="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <section className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <button type="button" onClick={onBackHome} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border th-border th-bg-deep th-text-on-primary text-xs sm:text-sm font-semibold">
           ← Back to Home

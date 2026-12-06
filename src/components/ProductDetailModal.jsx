@@ -1,21 +1,27 @@
-import React, { useState } from 'react';
-import { CURRENCY_SYMBOL, INSTAGRAM_DM_URL, buildInstagramOrderMessage } from '../config';
-import { copyToClipboard } from '../utils/clipboard';
+import React, { useEffect, useState } from 'react';
+import { CURRENCY_SYMBOL, buildInstagramOrderMessage } from '../config';
+import { openInstagramDM } from '../utils/instagram';
 import { useToast } from '../context/ToastContext';
 
 export default function ProductDetailModal({ product, onClose }) {
   const [idx, setIdx] = useState(0);
   const { addToast } = useToast();
+
+  useEffect(() => {
+    setIdx(0);
+  }, [product?.id]);
+
   if (!product) return null;
 
   const images = Array.isArray(product.images) && product.images.length > 0 ? product.images : [{ url: product.imageUrl, label: 'Studio' }];
   const current = images[idx % images.length];
 
-  const handleOrder = async () => {
-    await copyToClipboard(buildInstagramOrderMessage(product));
-    addToast('Product code copied! Paste it in our Instagram DM', 'success', 3600);
-    window.open(INSTAGRAM_DM_URL, '_blank', 'noopener,noreferrer');
-  };
+  const handleOrder = () =>
+    openInstagramDM({
+      message: buildInstagramOrderMessage(product),
+      addToast,
+      toastText: `Product code ${product.code} copied! Paste it in our Instagram DM`,
+    });
 
   return (
     <div onClick={onClose} className="fixed inset-0 z-50 bg-royal-950/80 flex items-center justify-center p-4 overflow-y-auto">
@@ -34,7 +40,10 @@ export default function ProductDetailModal({ product, onClose }) {
         </div>
         <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
           <div>
-            <span className="text-xs uppercase font-bold text-tomato-600 border-l-2 border-tomato-500 pl-2">{product.category}</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs uppercase font-bold text-tomato-600 border-l-2 border-tomato-500 pl-2">{product.category}</span>
+              <span className="text-xs font-bold tracking-wider text-royal-800">{product.code}</span>
+            </div>
             <h3 className="mt-2 text-2xl font-bold text-royal-900">{product.name}</h3>
             <p className="mt-2 text-2xl font-bold text-royal-800">{CURRENCY_SYMBOL}{Number(product.price).toLocaleString('en-IN')}</p>
             <p className="mt-4 text-sm text-royal-900/75">{product.description}</p>

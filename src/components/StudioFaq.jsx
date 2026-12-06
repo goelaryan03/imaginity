@@ -1,10 +1,10 @@
 import React from 'react';
 
 const FAQS = [
-  ['What 3D file formats can I upload to Imaginity?', 'Upload .STL (binary or ASCII) for a live interactive 360° 3D preview with exact dimensions, or upload .BLEND Blender files for our studio to inspect and finalize with you on Instagram DM.'],
+  ['What 3D file formats can I upload to Imaginity?', 'Upload .STL files (binary or ASCII) for a live interactive 360° 3D preview with exact dimensions before finalizing your print on Instagram DM.'],
   ['Which materials and print precision do you offer?', 'Calibrated CoreXY FDM (Matte PLA+, Silk PLA, PETG, CF-PETG at 0.12mm–0.20mm up to 256×256×256 mm) and 8K SLA resin (0.03mm) for fine miniatures and prototypes.'],
   ['Do you deliver 3D prints PAN India?', 'Yes. Imaginity ships PAN India with protective packaging and tracked delivery to Mumbai, Delhi-NCR, Bengaluru, Hyderabad, Pune, Chennai, and all serviceable pin codes.'],
-  ['How do I request changes or finalize my uploaded 3D print?', 'Preview your model in the Upload .STL / .BLEND viewer, pick your material, add notes, and tap Reach Out on Instagram to copy your specs straight into @imaginity.3d DM.'],
+  ['How do I request changes or finalize my uploaded 3D print?', 'Preview your .STL model in the Upload .STL File viewer, pick your material, add notes, and tap Reach Out on Instagram to copy your file dimensions and specs straight into @imaginity.3d DM.'],
 ];
 
 export default function StudioFaq() {
